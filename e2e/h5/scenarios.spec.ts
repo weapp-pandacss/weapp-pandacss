@@ -5,6 +5,15 @@ import { importColors, preprocessorCases, remLengths, scenarioState } from '../s
 const test = base.extend<{ runtimeErrors: void }>({
   runtimeErrors: [async ({ page }, use) => {
     const errors: string[] = []
+    const externalRequests: string[] = []
+    await page.route(/^https?:\/\//, (route) => {
+      const url = new URL(route.request().url())
+      if (url.hostname === '127.0.0.1') {
+        return route.continue()
+      }
+      externalRequests.push(url.href)
+      return route.abort('blockedbyclient')
+    })
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', (message) => {
       if (message.type() === 'error') {
@@ -12,6 +21,7 @@ const test = base.extend<{ runtimeErrors: void }>({
       }
     })
     await use()
+    expect(externalRequests, 'Production examples must load without external assets').toEqual([])
     expect(errors, 'Production H5 runtime and asset loading must be error free').toEqual([])
   }, { auto: true }],
 })
@@ -21,6 +31,14 @@ const apps = [
   { name: 'taro-vue', url: 'http://127.0.0.1:4182', taro: true },
   { name: 'uni-app', url: 'http://127.0.0.1:4183', taro: false },
 ]
+
+test('uni-app: startup does not preload unused remote navigation assets', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4183')
+  await expect(page.locator('#scenario-status')).toHaveText('neutral')
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body, '::after').animationName)).toBe('none')
+  // Uni schedules its hidden navigation shadow preload three seconds after startup.
+  await page.waitForTimeout(3500)
+})
 
 test('taro-vue: NutUI opens, dismisses and reopens through real clicks', async ({ page }) => {
   await page.goto('http://127.0.0.1:4182')
