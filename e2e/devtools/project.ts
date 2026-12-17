@@ -13,6 +13,7 @@ import { execa } from 'execa'
 import automator from 'miniprogram-automator'
 import { createConnectionLifecycle, withCleanup } from './lifecycle.ts'
 import { createAppLogs } from './logs.ts'
+import { initializeApp } from './startup.ts'
 
 type MiniProgram = Awaited<ReturnType<typeof automator.connect>>
 
@@ -146,7 +147,8 @@ export async function withTemporaryProject<T>(context: ProjectContext, operation
       const current = runtime
       // Tool metadata is available before App.initialized; retain it if app startup stalls.
       toolInfo = await connection.request<Record<string, unknown>>(() => current.send('Tool.getInfo'))
-      await logs.start(current, connection.request)
+      const compilation = await initializeApp(current, connection.request, logs)
+      await fs.writeFile(path.join(context.evidence, 'compile.json'), redact(JSON.stringify({ compilation: compilation ?? null }, null, 2)))
       appStarted = true
       const stableVersion = process.env['WEAPP_VITE_E2E_DEVTOOLS_STABLE_VERSION']
       assert(stableVersion, `${context.name}: official stable IDE evidence is required`)
