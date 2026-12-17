@@ -107,6 +107,7 @@
     "turbo": "^2.11.17",
     "typescript": "catalog:",
     "vitest": "catalog:",
+    "weapp-ide-cli": "6.4.9",
     "yaml": "^2.9.1"
   },
   "publishConfig": {
