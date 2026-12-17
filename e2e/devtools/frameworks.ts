@@ -253,11 +253,7 @@ export async function runFrameworks(context: Context) {
           }
           assert(html.includes('var(--colors-red-500)'), 'Runtime RichText must retain its readable variable reference')
           assert(html.includes('Runtime token'), 'Runtime HTML must reach the native RichText component')
-          const nodes = JSON.parse(html)
-          assert.equal(nodes.length, 1, 'Runtime HTML must produce one native RichText element')
-          assert.equal(nodes[0].name, 'span')
-          assert.equal(nodes[0].attrs.style, 'color: var(--colors-red-500)')
-          assert.deepEqual(nodes[0].children, [{ type: 'text', text: 'Runtime token' }])
+          assert.equal(html, '<span style="color: var(--colors-red-500)">Runtime token</span>', 'Native RichText must receive the complete runtime HTML')
           observed.push({ app: app.name, cycle, readableTokens: { color, html } })
         }
         for (const fixture of app.probes) {

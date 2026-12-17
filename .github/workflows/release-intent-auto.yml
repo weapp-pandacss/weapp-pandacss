@@ -1,7 +1,8 @@
+# Project-owned trigger policy. Keep outside repoctl upgrade targets.
 name: Automatic Release Intent
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   workflow_dispatch:
     inputs:
@@ -21,6 +22,8 @@ concurrency:
 jobs:
   generate:
     name: Generate release intent
+    # Forks use Release Intent Check and supply their own changeset.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out workflow source

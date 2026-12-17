@@ -142,7 +142,8 @@ export default {
         'turbo.json',
         'lefthook.yml',
         '.github/workflows/release.yml',
-        '.github/workflows/release-intent-auto.yml',
+        // Project-owned PR automation uses a same-repository guard because the
+        // upstream pull_request_target trigger is blocked by GitHub policy.
         '.github/workflows/repoctl-docs.yml',
         '.github/workflows/repoctl-docs-deploy.yml',
         '.github/ISSUE_TEMPLATE/config.yml',
