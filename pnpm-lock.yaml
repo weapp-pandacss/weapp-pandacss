@@ -220,6 +220,7 @@ overrides:
 packageExtensionsChecksum: sha256-AJLQcpj2PNqmWpHk2lCPDdCQxyYj7jC7IRRIX1r7TO4=
 
 patchedDependencies:
+  '@tarojs/plugin-framework-react@4.3.3': 1a0e94cc900fae580af7e5390432fe28c81ad2a77376415001658f58f8548e72
   '@tarojs/plugin-html@4.3.3': eb5b15865c2fd8d2bda5a30c2ce677b909c1a5b0f0562843b55a57e229862c8f
   '@tarojs/webpack5-prebundle@4.3.3': 7c22c86fadfa48c9aa7cc1cbc403a9ccd68120eff62c92b0ed3d5b047a806cea
 
@@ -417,7 +418,7 @@ importers:
         version: 4.3.3(@swc/helpers@0.5.24)(supports-color@10.2.2)
       '@tarojs/plugin-framework-react':
         specifier: 4.3.3
-        version: 4.3.3(542c22aaa34d5059dfb32c080fe54fd6)
+        version: 4.3.3(patch_hash=1a0e94cc900fae580af7e5390432fe28c81ad2a77376415001658f58f8548e72)(542c22aaa34d5059dfb32c080fe54fd6)
       '@tarojs/plugin-html':
         specifier: 4.3.3
         version: 4.3.3(patch_hash=eb5b15865c2fd8d2bda5a30c2ce677b909c1a5b0f0562843b55a57e229862c8f)(@tarojs/helper@4.3.3(@swc/helpers@0.5.24)(supports-color@10.2.2))(@tarojs/runtime@4.3.3)(@tarojs/shared@4.3.3)
@@ -23427,7 +23428,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tarojs/plugin-framework-react@4.3.3(542c22aaa34d5059dfb32c080fe54fd6)':
+  '@tarojs/plugin-framework-react@4.3.3(patch_hash=1a0e94cc900fae580af7e5390432fe28c81ad2a77376415001658f58f8548e72)(542c22aaa34d5059dfb32c080fe54fd6)':
     dependencies:
       '@tarojs/helper': 4.3.3(@swc/helpers@0.5.24)(supports-color@10.2.2)
       '@tarojs/runtime': 4.3.3

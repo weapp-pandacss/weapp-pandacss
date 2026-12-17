@@ -75,5 +75,6 @@ overrides:
   ws@8.18.0: ^8.21.0
   postcss-selector-parser: 7.2.1
 patchedDependencies:
+  '@tarojs/plugin-framework-react@4.3.3': patches/@tarojs__plugin-framework-react@4.3.3.patch
   '@tarojs/plugin-html@4.3.3': patches/@tarojs__plugin-html@4.3.3.patch
   '@tarojs/webpack5-prebundle@4.3.3': patches/@tarojs__webpack5-prebundle@4.3.3.patch

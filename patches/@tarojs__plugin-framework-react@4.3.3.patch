@@ -1,0 +1,52 @@
+diff --git a/dist/index.js b/dist/index.js
+index 2e1635591119d661c55c28aded1cb091bc903551..53a65d575450f0e680636f1fdbc32b671e50e94f 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -554,20 +554,9 @@ function setAlias$2(ctx, framework, chain) {
+             const newFilePath = path.join(path.dirname(reactModulePath), 'cjs', 'react.production.min.js');
+             alias.set('react-reconciler$', 'react-reconciler/cjs/react-reconciler.production.min.js');
+             alias.set('react$', newFilePath);
+-            alias.set('react/jsx-runtime$', 'react/cjs/react-jsx-runtime.production.min.js');
+-            // 在React18中，使用了exports字段约定了模块暴露路径，其中并未暴露 ./cjs/ 。这将使上面的alias在编译时报错。相当的tricky。
+-            // Why writeJson？ prebundle will load package.json via readFile to check exports property.
+-            const reactPkgPath = helper.resolveSync('react/package.json', resolveOptions);
+-            if (reactPkgPath) {
+-                const reactPkg = require('react/package.json');
+-                const reactVersion = reactPkg.version || '';
+-                if (/^[~^]?18/.test(reactVersion) && reactPkg.exports) {
+-                    reactPkg.exports = Object.assign(reactPkg.exports, {
+-                        './cjs/': './cjs/',
+-                    });
+-                    helper.fs.writeJsonSync(reactPkgPath, reactPkg, { spaces: 2 });
+-                }
+-            }
++            // Resolve private files from the consuming project's React installation.
++            // Package subpath aliases are subject to exports and pnpm hoisting.
++            alias.set('react/jsx-runtime$', path.join(path.dirname(reactModulePath), 'cjs', 'react-jsx-runtime.production.min.js'));
+         }
+     }
+ }
+@@ -605,20 +594,9 @@ function setAlias$1(ctx, framework, chain) {
+             const newFilePath = path.join(path.dirname(reactModulePath), 'cjs', 'react.production.min.js');
+             alias.set('react-reconciler$', 'react-reconciler/cjs/react-reconciler.production.min.js');
+             alias.set(/^(?!.*mobx-react$).*react$/, newFilePath);
+-            alias.set('react/jsx-runtime$', 'react/cjs/react-jsx-runtime.production.min.js');
+-            // 在React18中，使用了exports字段约定了模块暴露路径，其中并未暴露 ./cjs/ 。这将使上面的alias在编译时报错。相当的tricky。
+-            // Why writeJson？ prebundle will load package.json via readFile to check exports property.
+-            const reactPkgPath = helper.resolveSync('react/package.json', resolveOptions);
+-            if (reactPkgPath) {
+-                const reactPkg = require('react/package.json');
+-                const reactVersion = reactPkg.version || '';
+-                if (/^[~^]?18/.test(reactVersion) && reactPkg.exports) {
+-                    reactPkg.exports = Object.assign(reactPkg.exports, {
+-                        './cjs/': './cjs/',
+-                    });
+-                    helper.fs.writeJsonSync(reactPkgPath, reactPkg, { spaces: 2 });
+-                }
+-            }
++            // Resolve private files from the consuming project's React installation.
++            // Package subpath aliases are subject to exports and pnpm hoisting.
++            alias.set('react/jsx-runtime$', path.join(path.dirname(reactModulePath), 'cjs', 'react-jsx-runtime.production.min.js'));
+         }
+     }
+ }
