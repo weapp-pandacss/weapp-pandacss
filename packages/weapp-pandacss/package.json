@@ -1,7 +1,7 @@
 {
   "name": "weapp-pandacss",
   "type": "module",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Use Panda CSS in WeChat and other mini-program runtimes",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
