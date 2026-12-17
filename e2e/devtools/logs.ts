@@ -12,19 +12,15 @@ export function createAppLogs(name: string) {
   const exceptions: unknown[] = []
   const messages: unknown[] = []
   const attached = new WeakSet<AppRuntime>()
-  function attach(runtime: AppRuntime) {
-    if (!attached.has(runtime)) {
-      runtime.addListener('exception', error => exceptions.push(error))
-      runtime.addListener('console', message => messages.push(message))
-      attached.add(runtime)
-    }
-  }
   return {
     exceptions,
     messages,
-    attach,
     async start(runtime: AppRuntime, request: SdkRequest) {
-      attach(runtime)
+      if (!attached.has(runtime)) {
+        runtime.addListener('exception', error => exceptions.push(error))
+        runtime.addListener('console', message => messages.push(message))
+        attached.add(runtime)
+      }
       // MiniProgram.on('console') starts an unawaited enable request. Subscribe
       // through EventEmitter first, then explicitly await the protocol command.
       await request(() => runtime.send('App.enableLog'))
