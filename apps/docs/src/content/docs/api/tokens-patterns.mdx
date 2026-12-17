@@ -7,7 +7,7 @@ sidebar:
 
 These are Panda-generated APIs. Available tokens, patterns and JSX types depend on your presets, theme and `jsxFramework`. The examples use the generated `styled-system` directory with `.mjs` output.
 
-Panda's official [token guide](https://panda-css.com/docs/theming/tokens), [pattern guide](https://panda-css.com/docs/styling/patterns) and [style props guide](https://panda-css.com/docs/styling/style-props) cover the upstream model. This page documents the adapter behavior verified with Panda 2.5.0.
+Panda's official [token guide](https://panda-css.com/docs/theming/tokens), [pattern guide](https://panda-css.com/docs/styling/patterns) and [style props guide](https://panda-css.com/docs/styling/style-props) cover the upstream model. This page documents the adapter behavior verified with Panda 2.7.0.
 
 ## token(path)
 
@@ -38,7 +38,7 @@ const spacingVariable = token.var('spacing.0.5')
 const className = css({ padding: spacingVariable })
 ```
 
-Returns Panda's CSS variable reference for the token. `weappPanda()` enables native `hash.cssVar`, so references match the hashed declarations emitted into CSS. This also applies to Unicode token names, negative spacing and semantic tokens.
+Returns Panda's CSS variable reference for the token. `weappPanda()` enables native `hash.cssVar` by default, so references match the hashed declarations emitted into CSS. This also applies to Unicode token names, negative spacing and semantic tokens.
 
 | Use | Example | Result kind |
 | --- | --- | --- |

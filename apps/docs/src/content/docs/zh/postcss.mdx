@@ -12,7 +12,7 @@ sidebar:
 `weapp-pandacss/postcss` 无参数默认执行 **CSS import 展开 → 官方 Panda 生成 → 适配**。安装 Panda、其显式 preset 和适配器；importer 已作为适配器运行依赖内置：
 
 ~~~sh
-pnpm add -D @pandacss/dev@2.5.0 @pandacss/preset-base@2.5.0 @pandacss/preset-panda@2.5.0 weapp-pandacss@^2 postcss
+pnpm add -D @pandacss/dev@2.7.0 @pandacss/preset-base@2.7.0 @pandacss/preset-panda@2.7.0 weapp-pandacss@^2 postcss
 ~~~
 
 `panda.config.ts` 保留 `weappPanda()` 和 `polyfill: false`，应用导入全局 `.css` layer 入口，构建前运行 Panda codegen。零选项简化的是 PostCSS 注册，Panda 提取与生成 runtime 的配置仍需保留。PostCSS 集成也会重新生成样式。不要重复注册 `@pandacss/dev/postcss` 或另一个 `postcss-import`；重复 Panda 和错误的外部阶段顺序会在生成前报错。

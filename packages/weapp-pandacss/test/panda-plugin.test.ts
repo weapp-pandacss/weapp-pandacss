@@ -41,7 +41,7 @@ async function fixture(version: PandaVersion, extension: string, hash = false, p
         ${prefix === undefined ? '' : `prefix: ${JSON.stringify(prefix)},`}
         presets: ['@pandacss/preset-base', '@pandacss/preset-panda'],
         include: ['./src/**/*.tsx'], outdir: 'styled-system', outExtension: '${extension}',
-        forceImportExtension: true, jsxFramework: 'react', hash: {className: ${hash}, cssVar: false},
+        forceImportExtension: true, jsxFramework: 'react', hash: {className: ${hash}},
         theme: { extend: {
           tokens: { spacing: { '中文/值': {value:'2rem'} } },
           semanticTokens: { colors: { 'brand/主色': {value:'{colors.red.500}'} } },
@@ -91,6 +91,48 @@ function collectClasses(css: string) {
 }
 
 describe.each(pandaVersions)('packed Panda %s generation plugin', (version) => {
+  it.each([false, true])('preserves readable token declarations and authored references with class hash=%s', async (className) => {
+    const root = await fixture(version, 'mjs', className)
+    try {
+      const config = path.join(root, 'panda.config.mjs')
+      await fs.writeFile(config, (await fs.readFile(config, 'utf8'))
+        .replace(`hash: {className: ${className}}`, `hash: {className: ${className}, cssVar: false}`)
+        .replaceAll('中文/值', 'readable-spacing').replaceAll('brand/主色', 'readable-brand')
+        .replace('presets: [\'@pandacss/preset-base\', \'@pandacss/preset-panda\']', 'presets: [\'@pandacss/preset-base\']')
+        .replace('tokens: { spacing:', 'tokens: { colors: { red: { 500: { value: \'#ef4444\' } } }, spacing:'))
+      const source = path.join(root, 'src/styles.tsx')
+      await fs.writeFile(source, (await fs.readFile(source, 'utf8')).replaceAll('brand/主色', 'readable-brand'))
+      await run(process.execPath, [pandaBin(root), 'codegen'], { cwd: root })
+      await run(process.execPath, [pandaBin(root), 'cssgen', '--outfile', 'raw.css'], { cwd: root })
+      const values = JSON.parse((await run(process.execPath, ['--input-type=module', '-e', `
+        import fs from 'node:fs/promises'; import postcss from 'postcss'; import plugin from 'weapp-pandacss/postcss';
+        import {token} from './styled-system/tokens/index.mjs';
+        const input = (await fs.readFile('raw.css','utf8')) + '\\n.theme { --nutui-brand-stop-1: var(--colors-red-500); color: var(--colors-readable-brand); }';
+        const weapp = (await postcss([plugin()]).process(input, {from:undefined})).css;
+        const web = (await postcss([plugin({target:'web'})]).process(input, {from:undefined})).css;
+        console.log(JSON.stringify({weapp,web,color:token.var('colors.red.500'),semantic:token.var('colors.readable-brand')}));
+      `], { cwd: root })).stdout)
+      expect(values.color).toBe('var(--colors-red-500)')
+      expect(values.semantic).toBe('var(--colors-readable-brand)')
+      for (const target of ['weapp', 'web']) {
+        expect(values[target]).toContain('--colors-red-500:')
+        expect(values[target]).toContain('--colors-readable-brand:')
+        expect(values[target]).toContain('--nutui-brand-stop-1: var(--colors-red-500)')
+        expect(values[target]).toContain('color: var(--colors-readable-brand)')
+      }
+      // Disabling hashing must retain the adapter's diagnostic for unsafe names.
+      const unsafe = path.join(root, 'src/unsafe.css')
+      await fs.writeFile(unsafe, '.invalid { --中文: red; color: var(--中文); }')
+      await expect(run(process.execPath, ['--input-type=module', '-e', `
+        import fs from 'node:fs/promises'; import postcss from 'postcss'; import plugin from 'weapp-pandacss/postcss';
+        await postcss([plugin()]).process(await fs.readFile('src/unsafe.css','utf8'), {from:undefined});
+      `], { cwd: root })).rejects.toThrow('Unsupported mini-program CSS variable')
+    }
+    finally {
+      await fs.rm(root, { recursive: true, force: true })
+    }
+  })
+
   it.each([['js', false], ['mjs', false], ['js', true], ['mjs', true]] as const)('generates matching %s runtime with class hash=%s', async (extension, hash) => {
     const root = await fixture(version, extension, hash)
     try {

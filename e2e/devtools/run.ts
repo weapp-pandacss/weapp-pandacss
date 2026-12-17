@@ -72,6 +72,7 @@ async function main() {
     ])
   }
   const lockPath = path.join(root, 'e2e-artifacts/devtools.lock')
+  await fs.mkdir(path.dirname(lockPath), { recursive: true })
   const lock = await fs.open(lockPath, 'wx').catch(error => fail(error, []))
   let projectPath: string | undefined
   let miniProgram: MiniProgram | undefined

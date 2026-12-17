@@ -50,11 +50,11 @@ The plugin adapts generated JavaScript names. CSS must also pass through [weapp-
 | Requirement | Supported value |
 | --- | --- |
 | `@pandacss/dev` | Stable releases `>=2.1.2`, with no upper version bound; checked when `weappPanda()` is called |
-| Presets used in the examples | `@pandacss/preset-base@2.5.0`, `@pandacss/preset-panda@2.5.0`; keep both presets at the same version as Panda |
+| Presets used in the examples | `@pandacss/preset-base@2.7.0`, `@pandacss/preset-panda@2.7.0`; keep both presets at the same version as Panda |
 | Adapter Node.js engine | `^22.18.0 \|\| >=24.11.0` |
 | Generated runtime extension | `js` or `mjs` |
 
-Missing Panda, invalid versions, releases below 2.1.2 and prereleases throw `weappPanda requires Panda CSS >=2.1.2`. Real offline consumer tests cover the minimum 2.1.2 and current stable 2.5.0; accepting later stable releases does not bypass the AST checks for compatible generated structures. Keep Panda and both presets at the same version. The Node engine permits 22.x from 22.18 and versions from 24.11; it excludes Node 23 and earlier 24.x releases.
+Missing Panda, invalid versions, releases below 2.1.2 and prereleases throw `weappPanda requires Panda CSS >=2.1.2`. Real offline consumer tests cover the minimum 2.1.2 and current stable 2.7.0; accepting later stable releases does not bypass the AST checks for compatible generated structures. Keep Panda and both presets at the same version. The Node engine permits 22.x from 22.18 and versions from 24.11; it excludes Node 23 and earlier 24.x releases.
 
 ## Configuration changes
 
@@ -62,9 +62,9 @@ The `config:resolved` hook returns a normalized configuration without modifying 
 
 | Input | Result |
 | --- | --- |
-| Missing `hash` or `hash.className` | `hash: { className: false, cssVar: true }` |
+| Missing `hash` | `hash: { className: false, cssVar: true }` |
 | Boolean `hash` | Preserves that boolean for `className`; enables `cssVar` |
-| Object `hash` | Preserves `className`; always sets `cssVar: true` |
+| Object `hash` | Preserves explicit fields, defaulting `className` to `false` and `cssVar` to `true` |
 | String `prefix` | Splits into `prefix.className` and `prefix.cssVar` |
 | Object `prefix` | Processes its class and variable prefixes separately |
 | Recipe or slot recipe `className` | Canonicalizes a leading digit/hyphen or literal `_wp_` marker before Panda escapes CSS |
@@ -73,7 +73,7 @@ Recipe normalization applies to both `theme` and `theme.extend`. Ordinary names 
 
 ```ts
 hash: { className: true, cssVar: false }
-// Resolved: { className: true, cssVar: true }
+// Resolves to { className: true, cssVar: false }
 ```
 
 `polyfill`, `preflight`, `include`, `outdir` and `forceImportExtension` remain Panda configuration choices. Set `polyfill: false` explicitly to supply original layers to the ordered compiler. Keep the generated directory outside the source scan.
@@ -108,3 +108,5 @@ The marker `// weapp-pandacss:portable-v1` identifies a complete adapted batch. 
 Use separate `outdir` values and matching aliases for parallel target builds. Two codegen processes must not write the same directory. See the [framework guide](/frameworks/) for the checked examples.
 
 The adapter does not transpile generated JavaScript for a mini-program engine. Let your framework handle its syntax requirements. Panda source transforms that inline raw class strings and bypass the generated runtime are outside the supported path. Dynamic style values also need Panda extraction or pre-generation; naming adaptation alone does not create CSS.
+
+Disable variable hashing for stable references in SCSS themes or runtime HTML, such as `var(--colors-red-500)`. Every generated variable must still match `--[A-Za-z0-9_-]+`. Fractional spacing and size tokens in the default preset contain escaped dots and must be removed or renamed. Unicode and other unsupported variable names still fail in mini-program mode. Boolean `hash: false` keeps variable hashing enabled. Only object `hash.cssVar: false` disables it.

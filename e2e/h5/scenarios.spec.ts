@@ -191,3 +191,25 @@ test('uni-app: Tailwind recipe props follow the parent state', async ({ page }) 
   await expect(component).toHaveText('neutral')
   await expect(component).toHaveAttribute('class', originalClass!)
 })
+
+// The HTML arrives after startup and never passes through Sass or PostCSS.
+test('taro-react: readable tokens resolve in SCSS themes and runtime RichText', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4181')
+  const expected = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'oklch(63.7% 0.237 25.331)'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(page.locator('#scenario-readable-theme')).toHaveCSS('color', expected)
+  await expect(page.locator('#scenario-readable-rich')).toBeEmpty()
+  await page.locator('#scenario-readable-load').click()
+  await expect(page.locator('#scenario-readable-rich span')).toHaveText('Runtime token')
+  await expect(page.locator('#scenario-readable-rich span')).toHaveCSS('color', expected)
+  expect(await page.locator('#scenario-readable-rich span').getAttribute('style')).toContain('var(--colors-red-500)')
+  await page.reload()
+  await expect(page.locator('#scenario-readable-theme')).toHaveCSS('color', expected)
+  await expect(page.locator('#scenario-readable-rich')).toBeEmpty()
+})

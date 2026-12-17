@@ -50,11 +50,11 @@ module.exports = { plugins: [weappPanda()], polyfill: false }
 | 要求 | 支持值 |
 | --- | --- |
 | `@pandacss/dev` | 稳定版本 `>=2.1.2`，不设版本上限；调用 `weappPanda()` 时检查 |
-| 示例使用的 presets | `@pandacss/preset-base@2.5.0`、`@pandacss/preset-panda@2.5.0`；两个 preset 与 Panda 保持同一版本 |
+| 示例使用的 presets | `@pandacss/preset-base@2.7.0`、`@pandacss/preset-panda@2.7.0`；两个 preset 与 Panda 保持同一版本 |
 | 适配器 Node.js engine | `^22.18.0 \|\| >=24.11.0` |
 | 生成的 runtime 扩展名 | `js` 或 `mjs` |
 
-未安装 Panda、版本无效、低于 2.1.2 或使用预发布版本时，抛出 `weappPanda requires Panda CSS >=2.1.2`。真实离线消费者测试覆盖最低版 2.1.2 和当前稳定版 2.5.0；后续稳定版本通过版本门禁后，生成产物仍须通过 AST 结构校验。Panda 与两个 preset 保持同一版本。Node engine 支持 22.x 中的 22.18 及以上版本，以及 24.11 及以上版本，不包含 Node 23 和低于 24.11 的 24.x。
+未安装 Panda、版本无效、低于 2.1.2 或使用预发布版本时，抛出 `weappPanda requires Panda CSS >=2.1.2`。真实离线消费者测试覆盖最低版 2.1.2 和当前稳定版 2.7.0；后续稳定版本通过版本门禁后，生成产物仍须通过 AST 结构校验。Panda 与两个 preset 保持同一版本。Node engine 支持 22.x 中的 22.18 及以上版本，以及 24.11 及以上版本，不包含 Node 23 和低于 24.11 的 24.x。
 
 ## 配置调整
 
@@ -62,9 +62,9 @@ module.exports = { plugins: [weappPanda()], polyfill: false }
 
 | 输入 | 结果 |
 | --- | --- |
-| 未设置 `hash` 或 `hash.className` | `hash: { className: false, cssVar: true }` |
+| 未设置 `hash` | `hash: { className: false, cssVar: true }` |
 | 布尔值 `hash` | 将该布尔值保留为 `className`，启用 `cssVar` |
-| 对象 `hash` | 保留 `className`，始终设置 `cssVar: true` |
+| 对象 `hash` | 保留显式字段，`className` 默认为 `false`，`cssVar` 默认为 `true` |
 | 字符串 `prefix` | 拆分为 `prefix.className` 和 `prefix.cssVar` |
 | 对象 `prefix` | 分别处理 class 与变量前缀 |
 | Recipe 或 slot recipe 的 `className` | 在 Panda 转义 CSS 前，规范化前导数字、连字符或原始 `_wp_` 标记 |
@@ -73,7 +73,7 @@ Recipe 规范化同时覆盖 `theme` 与 `theme.extend`。`button` 这类普通�
 
 ```ts
 hash: { className: true, cssVar: false }
-// Resolved: { className: true, cssVar: true }
+// Resolves to { className: true, cssVar: false }
 ```
 
 `polyfill`、`preflight`、`include`、`outdir` 和 `forceImportExtension` 仍由 Panda 配置决定。显式设置 `polyfill: false`，为 ordered 编译器保留原始 layer；不要将生成目录纳入源码扫描。
@@ -108,3 +108,5 @@ Panda 的 PostCSS 自动生成流程执行相同 hook。配置重载后按当前
 并行构建各目标时，使用独立 `outdir` 和匹配的别名；两个 codegen 进程不能写同一目录。已验证的配置见[框架指南](/zh/frameworks/)。
 
 适配器不会为小程序引擎降级生成的 JavaScript，请交给框架处理语法兼容。内联原始 class、绕过生成 runtime 的 Panda 源码转换不属于支持路径。动态样式值仍需被 Panda 提取或预生成，命名适配本身不会创建 CSS。
+
+关闭变量哈希适用于 SCSS 主题或运行时 HTML 的稳定引用，例如 `var(--colors-red-500)`。此时所有生成变量仍须匹配 `--[A-Za-z0-9_-]+`。默认 preset 的小数 spacing 和 sizes token 会产生包含转义点号的名称，需要删除或重命名这些 token。Unicode 与其他不受支持的变量名仍会在小程序模式报错。布尔值 `hash: false` 仍保留变量哈希，仅对象 `hash.cssVar: false` 关闭它。

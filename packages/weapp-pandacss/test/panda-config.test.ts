@@ -61,11 +61,21 @@ it.each(['0.99.0', '2.0.99', '2.1.1', '2.1.2-beta.1', '2.2.0-rc.1', '3.0.0-alpha
   expect(() => weappPanda()).toThrow(`requires Panda CSS >=2.1.2; found ${version ?? 'no installed Panda'}`)
 })
 
-it.each([false, true, { className: true, cssVar: false }])('preserves class hash %j and enables native CSS variable hashing', async (hash) => {
+it.each([
+  [false, false, true],
+  [true, true, true],
+  [{ className: true }, true, true],
+  [{ cssVar: true }, false, true],
+  [{ cssVar: false }, false, false],
+  [{ className: false, cssVar: false }, false, false],
+  [{ className: true, cssVar: false }, true, false],
+] as const)('preserves hash options %j', async (hash, className, cssVar) => {
   const original = { hash, prefix: { className: 'demo', cssVar: '中文/变量' } }
-  const config = await resolve(original)
-  expect(config).toMatchObject({ hash: { className: typeof hash === 'boolean' ? hash : true, cssVar: true }, prefix: { className: 'demo', cssVar: '_wp_4e2d__wp_6587__wp_2f__wp_53d8__wp_91cf_' } })
-  expect(original.prefix.cssVar).toBe('中文/变量')
+  const before = structuredClone(original)
+  // JavaScript configs may provide only one of Panda's required hash fields.
+  const config = await resolve(original as Config)
+  expect(config).toMatchObject({ hash: { className, cssVar }, prefix: { className: 'demo', cssVar: '_wp_4e2d__wp_6587__wp_2f__wp_53d8__wp_91cf_' } })
+  expect(original).toEqual(before)
 })
 
 it('keeps numeric and literal marker recipe labels distinct before native CSS escaping', async () => {

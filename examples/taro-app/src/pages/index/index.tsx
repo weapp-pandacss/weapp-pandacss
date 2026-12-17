@@ -1,5 +1,5 @@
 import { Cell, Button as NButton } from '@nutui/nutui-react-taro'
-import { Button, Input, Text, View } from '@tarojs/components'
+import { Button, Input, RichText, Text, View } from '@tarojs/components'
 import { useLoad } from '@tarojs/taro'
 import { encodeClassList } from '@weapp-pandacss/runtime'
 import { useState } from 'react'
@@ -7,6 +7,7 @@ import { css, cx } from 'styled-system/css/index.mjs'
 import { styled } from 'styled-system/jsx/index.mjs'
 import IceButton from '@/components/Button'
 import { scenarioImports, scenarioRecipe, scenarioSlots, scenarioTokenClass } from '../../scenarios'
+import './readable-tokens.scss'
 
 const StyledView = styled(View)
 
@@ -37,6 +38,7 @@ const styles0 = css({
 })
 export default function Index() {
   const [scenarioActive, setScenarioActive] = useState(false)
+  const [runtimeHtml, setRuntimeHtml] = useState('')
   const slots = scenarioSlots({ active: scenarioActive })
   useLoad(() => {
     console.log('Page loaded.')
@@ -55,6 +57,11 @@ export default function Index() {
         <Button id="scenario-toggle" onClick={() => setScenarioActive(active => !active)}>
           Switch styles
         </Button>
+        <View id="scenario-readable-theme" className="scenario-readable-theme">SCSS token theme</View>
+        <Button id="scenario-readable-load" onClick={() => setRuntimeHtml('<span style="color: var(--colors-red-500)">Runtime token</span>')}>
+          Load runtime HTML
+        </Button>
+        <RichText id="scenario-readable-rich" nodes={runtimeHtml} />
         <Text id="scenario-status">{scenarioActive ? 'accent' : 'neutral'}</Text>
         <View id="scenario-recipe" className={scenarioRecipe({ active: scenarioActive })}>Recipe compound</View>
         <IceButton id="scenario-props" visual={scenarioActive ? 'outline' : 'solid'} size={scenarioActive ? 'lg' : 'sm'}>

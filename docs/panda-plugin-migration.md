@@ -9,7 +9,7 @@
    `_helpers.backup.js` / `.mjs` 和 `weapp-panda` 备份/补丁文件）。不要用 rollback
    恢复旧产物再接入新插件。
 2. 固定 `@pandacss/dev`、`@pandacss/preset-base`、`@pandacss/preset-panda` 到
-   `2.5.0` 作为新安装默认版本。最低版本为 `2.1.2`，后续稳定版本不设上限，三个包保持同一版本。
+   `2.7.0` 作为新安装默认版本。最低版本为 `2.1.2`，后续稳定版本不设上限，三个包保持同一版本。
    在 Panda 配置注册 `weappPanda()`，使用 `.js` 或 `.mjs`；建议 `outExtension: 'mjs'` 和 `forceImportExtension: true`。
 3. 把 `panda codegen && weapp-panda codegen` 改为 `panda codegen`。移除
    `execFileSync`、`codegen:done` 适配 hook 和跨平台 rollback。
@@ -49,7 +49,7 @@ Sass/Less/Stylus 由框架预编译；默认 importer 不编译原始预处理�
 产物用标记识别重复处理。CSS 的 `/*! weapp-pandacss:portable-v1 */` 标记也跨
 parse/serialize 保留；不要把已经编码的 CSS 混入未编码的源码再整体转换。
 
-Panda 原生 `hash.cssVar` 强制启用；`hash.className` 保留用户设置。字符串
+Panda 原生 `hash.cssVar` 默认启用，显式对象配置 `cssVar: false` 可保留可读变量名。`hash.className` 保留用户设置。字符串
 prefix 的普通 class 前缀保留，变量前缀规范化；对象 prefix 的两项独立处理。
 数字/连字符开头或包含保留标记的配置 class prefix、recipe className 先规范化，
 再参加最终编码，以避开 Panda 的数字 CSS 转义歧义。
@@ -70,7 +70,7 @@ prefix 的普通 class 前缀保留，变量前缀规范化；对象 prefix 的�
 | 低于 Panda 2.1.2、预发布或无效版本                      | 版本门禁拒绝                                              |
 | 包入口 ESM / CJS                                        | 支持，包括 `/panda`、`/runtime`、`/postcss`               |
 
-`weappPanda()` 生成 hook 仍使用受控 AST 改写生成内容。真实离线消费者测试覆盖 Panda 2.1.2 / 2.5.0；后续稳定版本通过版本门禁后，生成产物仍须通过 AST 结构校验，不兼容结构会报错。它不执行
+`weappPanda()` 生成 hook 仍使用受控 AST 改写生成内容。真实离线消费者测试覆盖 Panda 2.1.2 / 2.7.0；后续稳定版本通过版本门禁后，生成产物仍须通过 AST 结构校验，不兼容结构会报错。它不执行
 适配子进程、不自行重复加载 Panda 配置、不自行覆盖 helper、不创建 backup。组合 PostCSS 阶段交给官方 Panda 读取配置并生成 CSS。
 
 ## 删除的 v1 接口

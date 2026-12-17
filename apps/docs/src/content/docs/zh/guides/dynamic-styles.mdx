@@ -92,7 +92,7 @@ const swatchStyle = '--runtime-color:' + runtimeColor
 
 `--runtime-color` 是 ASCII 标识符，符合 adapter 的小程序变量检查。字面量 `var(--runtime-color)` 只需提取一次，修改属性值不需要新增 class。运行时拼接的内联 `rem` 不经过 PostCSS 的 rem/rpx 插件，需要直接提供预期单位。
 
-Panda `token()` 可以在运行时获取配置的 token 值，`token.var()` 返回 CSS 变量引用。适配器启用 Panda 原生变量 hash，不要自行拼接或重命名 hash 后的变量。
+Panda `token()` 可以在运行时获取配置的 token 值，`token.var()` 返回 CSS 变量引用。适配器默认启用 Panda 原生变量 hash，不要自行拼接或重命名 hash 后的变量。
 
 ## 预生成有限集合
 

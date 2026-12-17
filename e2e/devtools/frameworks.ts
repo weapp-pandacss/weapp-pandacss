@@ -199,8 +199,11 @@ export async function runFrameworks(context: Context) {
       const browser = await chromium.launch({ headless: true })
       await withCleanup(async () => {
         const reference = await browser.newPage()
-        for (const fixture of app.probes) {
-          for (const name of Object.values(fixture.styles)) {
+        for (const names of [
+          ...app.probes.map(fixture => Object.values(fixture.styles)),
+          ...(app.name === 'taro-react' ? [['colors.red.500']] : []),
+        ]) {
+          for (const name of names) {
             if (references.has(name)) {
               continue
             }
@@ -231,6 +234,27 @@ export async function runFrameworks(context: Context) {
       for (let cycle = 0; cycle < 2; cycle++) {
         const page: Page | undefined = await connection.request(() => runtime.reLaunch('/pages/index/index'))
         assert(page)
+        if (app.name === 'taro-react') {
+          const theme = await find(page, '#scenario-readable-theme', components, connection.request)
+          const rich = await find(page, '#scenario-readable-rich', components, connection.request)
+          const load = await find(page, '#scenario-readable-load', components, connection.request)
+          assert(theme && rich && load, 'Readable-token regression nodes must render')
+          const color = await connection.request(() => theme.style('color'))
+          assert.equal(color, references.get('colors.red.500')!.computed, 'SCSS theme must resolve the readable Panda token')
+          assert.equal(await connection.request(() => rich.attribute('nodes')), '', 'reLaunch must reset runtime HTML')
+          await connection.request(() => load.tap())
+          let html = ''
+          const deadline = Date.now() + 5000
+          while (!html.includes('Runtime token') && Date.now() < deadline) {
+            html = await connection.request(() => rich.attribute('nodes'))
+            if (!html.includes('Runtime token')) {
+              await delay(50)
+            }
+          }
+          assert(html.includes('var(--colors-red-500)'), 'Runtime RichText must retain its readable variable reference')
+          assert(html.includes('Runtime token'), 'Runtime HTML must reach the native RichText component')
+          observed.push({ app: app.name, cycle, readableTokens: { color, html } })
+        }
         for (const fixture of app.probes) {
           const className = encodeClassName(fixture.raw)
           let node: Element | null = null

@@ -33,17 +33,17 @@
     "deploy:check": "node scripts/check-deployment-channels.mjs"
   },
   "dependencies": {
-    "@cloudflare/nimbus-docs": "0.19.4",
-    "astro": "7.4.11"
+    "@cloudflare/nimbus-docs": "0.20.2",
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/language-server": "2.17.3",
+    "@astrojs/language-server": "2.17.4",
     "astro-eslint-parser": "^3.2.0",
-    "eslint-plugin-astro": "^3.2.1",
-    "eslint-plugin-mdx": "^3.9.5",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-mdx": "^3.10.2",
     "pagefind": "^1.6.0",
     "typescript": "catalog:",
-    "wrangler": "^4.160.1"
+    "wrangler": "^4.175.0"
   }
 }
