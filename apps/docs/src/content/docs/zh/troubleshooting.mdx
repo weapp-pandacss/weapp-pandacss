@@ -25,7 +25,7 @@ sidebar:
 
 **根因：** 版本门禁要求 Panda 稳定版本 >=2.1.2，插件还会检查生成产物的 AST 结构；不支持的扩展名、变更的 runtime 结构或不完整生成不能安全适配。
 
-**修复：** 保持 `@pandacss/dev`、`@pandacss/preset-base` 与 `@pandacss/preset-panda` 为同一稳定版本 **>=2.1.2**。新安装使用 **2.5.0**，真实消费者测试覆盖 **2.1.2** 和 **2.5.0**。若后续版本未通过 AST 结构校验，先使用已测试版本并反馈不兼容产物。使用 `outExtension: 'mjs'` 与 `forceImportExtension: true`，也可使用支持的 `.js` 输出。注册 `weappPanda()` 后完整重新生成，旧备份/补丁 hook 按[迁移步骤](/zh/migration/)移除。
+**修复：** 保持 `@pandacss/dev`、`@pandacss/preset-base` 与 `@pandacss/preset-panda` 为同一稳定版本 **>=2.1.2**。新安装使用 **2.7.0**，真实消费者测试覆盖 **2.1.2** 和 **2.7.0**。若后续版本未通过 AST 结构校验，先使用已测试版本并反馈不兼容产物。使用 `outExtension: 'mjs'` 与 `forceImportExtension: true`，也可使用支持的 `.js` 输出。注册 `weappPanda()` 后完整重新生成，旧备份/补丁 hook 按[迁移步骤](/zh/migration/)移除。
 
 **验证：** 重复 codegen 成功，helpers 与 slot runtime 带有 portable 生成标记，不依赖旧 helper 备份。不要吞掉诊断，也不要只修改一个生成文件而保留另一轮产物。
 
@@ -115,7 +115,7 @@ transform 读取 `context.decl?.source?.input.file` 并返回 `undefined`。为�
 
 **根因：** 原始自定义属性名称不符合 adapter 的 ASCII 检查。
 
-**修复：** 手写变量使用 `--[A-Za-z0-9_-]+`。生成变量优先使用 Panda token，`weappPanda()` 启用原生 `hash.cssVar`，使声明与 `token.var()` 引用一致。Adapter 不会重命名任意手写变量。
+**修复：** 手写变量使用 `--[A-Za-z0-9_-]+`。生成变量优先使用 Panda token，`weappPanda()` 默认启用原生 `hash.cssVar`，使声明与 `token.var()` 引用一致。Adapter 不会重命名任意手写变量。
 
 **验证：** 声明与引用使用同一受支持名称；token 读取实际返回的变量引用，不要自行重建 hash。
 

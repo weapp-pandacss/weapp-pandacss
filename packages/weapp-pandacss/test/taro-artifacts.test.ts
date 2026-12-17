@@ -35,6 +35,27 @@ it.each(examples.flatMap(([example, styles]) => ['weapp', 'h5'].map(target => ({
     }
   }
   expect(stylesheet.length).toBeGreaterThan(0)
+  if (example === 'taro-app') {
+    // SCSS and runtime HTML must refer to the same readable Panda token on
+    // both targets. Hashing it here would reproduce issue #171.
+    const declarations = new Map<string, string[]>()
+    postcss.parse(stylesheet).walkDecls((declaration) => {
+      const values = declarations.get(declaration.prop) ?? []
+      values.push(declaration.value)
+      declarations.set(declaration.prop, values)
+    })
+    expect(declarations.get('--colors-red-500')).toBeDefined()
+    expect(declarations.get('--nutui-brand-stop-1')).toContain('var(--colors-red-500)')
+    expect(declarations.get('color')).toContain('var(--nutui-brand-stop-1)')
+    let javascript = ''
+    for (const file of await fs.readdir(outdir, { recursive: true })) {
+      if (file.endsWith('.js')) {
+        javascript += await fs.readFile(path.join(outdir, file), 'utf8')
+      }
+    }
+    expect(javascript).toContain('color: var(--colors-red-500)')
+    expect(javascript).toContain('Runtime token')
+  }
   if (target === 'weapp') {
     expect(stylesheet).not.toContain('@layer')
     expect(stylesheet).not.toContain(':where')
@@ -57,7 +78,9 @@ it.each(examples.flatMap(([example, styles]) => ['weapp', 'h5'].map(target => ({
   const height = example === 'taro-app' ? 32 : 38
   const variable = example === 'taro-app' ? '--nutui-button-default-height' : '--nut-button-default-height'
   const nutHeight = target === 'weapp' ? `${height * 2}rpx` : example === 'taro-app' ? `${height}px` : `${height / 20}rem`
-  expect(nutButtonHeights).toContain(`var(${variable},${nutHeight})`)
+  // NutUI React 4 applies its opt-in scale while retaining the authored unit.
+  const nutFallback = example === 'taro-app' ? `calc(${nutHeight}*var(--nut-scale-f,1))` : nutHeight
+  expect(nutButtonHeights).toContain(`var(${variable},${nutFallback})`)
   const classes = new Set<string>()
   postcss.parse(stylesheet).walkRules((rule) => {
     selectorParser(selectors => selectors.walkClasses((node) => {

@@ -92,7 +92,7 @@ Native WXML binds the same strings from page/component data using `class` and `s
 
 `--runtime-color` is an ASCII identifier, so it passes the adapter's mini-program variable check. The literal `var(--runtime-color)` rule can be extracted once; changing the property value does not require new classes. A computed inline `rem` value is not processed by the PostCSS rem/rpx plugin—supply the intended runtime unit.
 
-Panda `token()` can supply a configured token value at runtime. `token.var()` returns a CSS variable reference. The adapter enables Panda's native variable hashing, so do not construct or rename the hashed variable yourself.
+Panda `token()` can supply a configured token value at runtime. `token.var()` returns a CSS variable reference. The adapter enables Panda's native variable hashing by default, so do not construct or rename the hashed variable yourself.
 
 ## Pre-generate a bounded set
 

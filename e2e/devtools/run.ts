@@ -8,6 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 // eslint-disable-next-line e18e/ban-dependencies -- Handles Windows CLI batch files and scoped process timeouts.
 import { execa } from 'execa'
 import automator from 'miniprogram-automator'
+import { persistOpenedAutomatorSession } from 'weapp-ide-cli'
 import { encodeClassName } from '../../packages/runtime/src/index.ts'
 import { scenarioState } from '../scenarios.ts'
 import { find, runFrameworks } from './frameworks.ts'
@@ -72,6 +73,7 @@ async function main() {
     ])
   }
   const lockPath = path.join(root, 'e2e-artifacts/devtools.lock')
+  await fs.mkdir(path.dirname(lockPath), { recursive: true })
   const lock = await fs.open(lockPath, 'wx').catch(error => fail(error, []))
   let projectPath: string | undefined
   let miniProgram: MiniProgram | undefined
@@ -113,7 +115,7 @@ async function main() {
   await withCleanup(async () => {
     await lock.writeFile(JSON.stringify({ pid: process.pid, gitSha, evidence, cliPath, startedAt }, null, 2))
     async function wv(name: string, args: string[], visualComparison = false) {
-      const output = await execa(process.execPath, [wvCli, ...args], { cwd: example, timeout: 60_000, cancelSignal: cancellation.signal, reject: false })
+      const output = await execa(process.execPath, [wvCli, ...args], { cwd: example, env: { WEAPP_IDE_CLI_RUNTIME_REST_URL: 'false' }, timeout: 60_000, cancelSignal: cancellation.signal, reject: false })
       const stdout = output.stdout.replaceAll(appid, '<authorized-appid>')
       const stderr = output.stderr.replaceAll(appid, '<authorized-appid>')
       await fs.writeFile(path.join(evidence, `${name}.log`), `${stdout}\n${stderr}\n`)
@@ -392,7 +394,11 @@ async function main() {
       await connection.disconnect()
       miniProgram = undefined
       const observer = cliRuntime
-      const endpoint = ['--project', ownedProject, '--port', String(address.port), '--no-runtime-service', '--json']
+      // Register this externally launched endpoint using the CLI's public API.
+      // The no-runtime-service flag also requests a fresh launch in CLI 6.4.9,
+      // so disable HTTP forwarding through its environment setting instead.
+      await persistOpenedAutomatorSession({ projectPath: ownedProject, cliPath, port: address.port, wsEndpoint: `ws://127.0.0.1:${address.port}`, signal: cancellation.signal })
+      const endpoint = ['--project', ownedProject, '--port', String(address.port), '--json']
       await wv('cli-relaunch', ['relaunch', '/pages/acceptance/index', ...endpoint])
       const current = await wv('cli-current-page', ['current-page', ...endpoint])
       assert.equal(JSON.parse(current.slice(current.indexOf('{'))).path, 'pages/acceptance/index')

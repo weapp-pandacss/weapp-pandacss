@@ -42,7 +42,8 @@ export function weappPanda(): PandaPlugin {
     hooks: {
       'config:resolved': ({ config }) => {
         const className = typeof config.hash === 'boolean' ? config.hash : config.hash?.className ?? false
-        const resolved = { ...config, hash: { className, cssVar: true } }
+        const cssVar = typeof config.hash === 'boolean' ? true : config.hash?.cssVar ?? true
+        const resolved = { ...config, hash: { className, cssVar } }
         if (typeof config.prefix === 'string') {
           resolved.prefix = { className: normalizeClassIdentifier(config.prefix), cssVar: encodeClassName(config.prefix) }
         }

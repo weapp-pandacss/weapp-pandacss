@@ -7,7 +7,7 @@ sidebar:
 
 ## 基础配置
 
-适配器接受 `@pandacss/dev` **2.1.2** 及后续稳定版本（`>=2.1.2`，不设版本上限），preset 保持同一版本；新安装默认使用 **2.5.0**。真实消费者测试覆盖 **2.1.2** 和 **2.5.0**，后续版本的生成结构仍须通过 AST 校验。Node.js 使用 **22.x 中的 22.18 及以上版本，或 24.11 及以上版本**。Node.js 23 和低于 24.11 的 24.x 不在包声明的支持范围内。
+适配器接受 `@pandacss/dev` **2.1.2** 及后续稳定版本（`>=2.1.2`，不设版本上限），preset 保持同一版本；新安装默认使用 **2.7.0**。真实消费者测试覆盖 **2.1.2** 和 **2.7.0**，后续版本的生成结构仍须通过 AST 校验。Node.js 使用 **22.x 中的 22.18 及以上版本，或 24.11 及以上版本**。Node.js 23 和低于 24.11 的 24.x 不在包声明的支持范围内。
 
 ~~~ts
 // panda.config.ts
@@ -40,7 +40,7 @@ Panda 的 PostCSS 自动生成流程同样运行这个插件。无需子进程�
 
 ## 命名配置
 
-插件始终启用 Panda 原生 `hash.cssVar`，保留用户独立设置的 `hash.className`：
+插件默认启用 Panda 原生 `hash.cssVar`，尊重对象中显式的 `cssVar: false`，并保留用户独立设置的 `hash.className`。
 
 ~~~ts
 hash: { className: true }
@@ -57,3 +57,5 @@ hash: { className: true }
 并行构建 Web 与小程序时，必须设置独立 `outdir` 和 bundler 别名。Taro 使用 `styled-system/weapp` 与 `styled-system/h5`；Uni-app 使用 `styled-system/mp-weixin` 与 `styled-system/h5`，通过 `importMap: 'styled-system'` 提取源码。
 
 直接内联原始 class、绕过生成 runtime 的 Panda 源码优化流程暂不支持。
+
+关闭变量哈希适用于 SCSS 主题或运行时 HTML 的稳定引用，例如 `var(--colors-red-500)`。此时所有生成变量仍须匹配 `--[A-Za-z0-9_-]+`。默认 preset 的小数 spacing 和 sizes token 会产生包含转义点号的名称，需要删除或重命名这些 token。Unicode 与其他不受支持的变量名仍会在小程序模式报错。布尔值 `hash: false` 仍保留变量哈希，仅对象 `hash.cssVar: false` 关闭它。

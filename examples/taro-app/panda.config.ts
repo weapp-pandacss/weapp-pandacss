@@ -1,14 +1,33 @@
 import process from 'node:process'
 import { defineConfig } from '@pandacss/dev'
+import pandaPreset from '@pandacss/preset-panda'
 import { weappPanda } from 'weapp-pandacss/panda'
 import { resolveBuildEnv } from '../build-env.cjs'
 
 const { platform, cssTarget } = resolveBuildEnv('taro', process.env)
 
+// Readable WXSS variables require ASCII token names. The default preset's
+// fractional spacing and size keys contain dots, so this fixture omits them.
+function readableScale<T>(scale: Record<string, T>) {
+  return Object.fromEntries(Object.entries(scale).filter(([name]) => /^[\w-]+$/.test(name)))
+}
+const readablePreset = {
+  ...pandaPreset,
+  theme: {
+    ...pandaPreset.theme,
+    tokens: {
+      ...pandaPreset.theme.tokens,
+      spacing: readableScale(pandaPreset.theme.tokens.spacing),
+      sizes: readableScale(pandaPreset.theme.tokens.sizes),
+    },
+  },
+}
+
 export default defineConfig({
   plugins: [weappPanda()],
   polyfill: false, // The adapter compiles layer order for WXSS; Web keeps native layers.
-  presets: ['@pandacss/preset-base', '@pandacss/preset-panda'],
+  presets: ['@pandacss/preset-base', readablePreset],
+  hash: { className: false, cssVar: false },
   // Whether to use css reset
   // 小程序没有必要使用
   // https://taro-docs.jd.com/docs/envs#processenvtaro_env

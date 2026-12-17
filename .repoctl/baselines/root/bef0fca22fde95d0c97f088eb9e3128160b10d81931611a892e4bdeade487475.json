@@ -3,7 +3,7 @@
   "path": ".agents/skills/repoctl/references/config.md",
   "source": {
     "package": "@icebreakers/monorepo-templates",
-    "version": "3.2.4",
+    "version": "3.2.13",
     "assetPath": ".agents/skills/repoctl/references/config.md",
     "hash": "4eb4e975a61be266e969e2c118abd462786ac3148a4dafefc949a299350c843d"
   },

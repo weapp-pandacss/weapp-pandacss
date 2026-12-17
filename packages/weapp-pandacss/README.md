@@ -2,16 +2,16 @@
 
 Documentation: [English](https://panda.weapp.dev/) · [简体中文](https://panda.weapp.dev/zh/).
 
-Use [Panda CSS 2.5.0](https://panda-css.com/) in mini-programs and Web with matching, portable class names. The Panda plugin transforms generated runtime artifacts through ASTs before Panda writes them. The PostCSS plugin converts the CSS using the same naming contract.
+Use [Panda CSS 2.7.0](https://panda-css.com/) in mini-programs and Web with matching, portable class names. The Panda plugin transforms generated runtime artifacts through ASTs before Panda writes them. The PostCSS plugin converts the CSS using the same naming contract.
 
-> **Release availability:** Zero-option composition and Panda 2.5.0 support are repository implementations for the upcoming minor release. Until upgrading, keep Panda 2.1.2 and the published package's separate import/Panda/adapter configuration; then use the setup below. Release automation determines the version number.
+> The examples below target the repository's tested Panda 2.7.0 cohort. Explicit `hash.cssVar: false` support is included in this patch release intent. Release automation determines the published version.
 
 ## Install and configure
 
 Use Node.js 22.18+ or 24.11+.
 
 ```bash
-pnpm add -D @pandacss/dev@2.5.0 @pandacss/preset-base@2.5.0 @pandacss/preset-panda@2.5.0 weapp-pandacss postcss
+pnpm add -D @pandacss/dev@2.7.0 @pandacss/preset-base@2.7.0 @pandacss/preset-panda@2.7.0 weapp-pandacss postcss
 ```
 
 ```ts
@@ -93,11 +93,11 @@ const className = encodeClassList('custom/active 中文')
 
 Keep authored CSS selectors in their original form (with normal CSS escapes). PostCSS encodes them. Do not encode `css()`, recipe outputs, or already encoded names again. `cx()` joins classes without encoding. Generated JS and CSS carry markers so the adapter can detect already converted artifacts.
 
-The plugin enables Panda's native `hash.cssVar` and normalizes its variable prefix; it preserves your `hash.className` setting. Configured class prefixes and recipe labels with unsafe heads or reserved markers are canonicalized before Panda escapes CSS. It never renames variable declarations. In mini-program mode, unsupported hand-written variable identifiers fail with a diagnostic; use ASCII identifiers. `disabled: true` bypasses the complete pipeline, including imports and Panda generation.
+The plugin defaults Panda's native `hash.cssVar` to `true`, respects an explicit object `hash.cssVar: false`, and normalizes the variable prefix. Your `hash.className` setting is preserved. Configured class prefixes and recipe labels with unsafe heads or reserved markers are canonicalized before Panda escapes CSS. It never renames variable declarations. In mini-program mode, unsupported hand-written variable identifiers fail with a diagnostic; use ASCII identifiers. `disabled: true` bypasses the complete pipeline, including imports and Panda generation.
 
 `weapp-pandacss/panda`, `/postcss` and `/runtime` provide ESM and CJS entries with declarations. The root entry exports `weappPanda`, `postcssPlugin`, `encodeClassName`, `encodeClassList`, `unitPresets`, `composeUnitRules`, and complete option/rule/context/preset types. Version 2 removes the old file-patching/configuration APIs, both adapter CLI names and the PostCSS `naming` option. PostCSS options are passed directly to the plugin.
 
-Stable Panda releases from 2.1.2 onward with `.js` or `.mjs` output are accepted (`>=2.1.2`, with no upper version bound); new installations use 2.5.0. Keep `@pandacss/dev` and both presets at the same supported version. Real offline consumer tests cover the minimum 2.1.2 and current stable 2.5.0. Missing Panda, older or prerelease versions and incompatible generated structures fail with a diagnostic; later versions still pass through the AST structure checks. Panda source-transform optimizations that inline raw classes and bypass runtime are outside this release's scope. See the [Chinese guide](./README.zh.md) and [2.0 migration guide](../../docs/panda-plugin-migration.md) for configuration and breaking changes.
+Stable Panda releases from 2.1.2 onward with `.js` or `.mjs` output are accepted (`>=2.1.2`, with no upper version bound); new installations use 2.7.0. Keep `@pandacss/dev` and both presets at the same supported version. Real offline consumer tests cover the minimum 2.1.2 and current stable 2.7.0. Missing Panda, older or prerelease versions and incompatible generated structures fail with a diagnostic; later versions still pass through the AST structure checks. Panda source-transform optimizations that inline raw classes and bypass runtime are outside this release's scope. See the [Chinese guide](./README.zh.md) and [2.0 migration guide](../../docs/panda-plugin-migration.md) for configuration and breaking changes.
 
 The repository includes [Taro React, Taro Vue, Uni-app Vue, React Web and Weapp Vite + Wevu](../../examples/). The Wevu example runs `wv prepare` before Panda codegen on a clean checkout.
 

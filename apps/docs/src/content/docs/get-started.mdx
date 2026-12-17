@@ -5,16 +5,16 @@ sidebar:
   order: 1
 ---
 
-> **Release availability:** This page documents the upcoming minor release and the repository implementation. Panda 2.5.0 support and the new PostCSS defaults require that minor; keep Panda 2.1.2 and the published package's separate import/Panda/adapter chain until upgrading, then follow the [migration steps](/migration/#upgrade-to-the-zero-option-postcss-pipeline).
+> **Release availability:** This page documents the upcoming minor release and the repository implementation. Panda 2.7.0 support and the new PostCSS defaults require that minor; keep Panda 2.1.2 and the published package's separate import/Panda/adapter chain until upgrading, then follow the [migration steps](/migration/#upgrade-to-the-zero-option-postcss-pipeline).
 
 ## Requirements
 
 The published adapter declares Node.js `^22.18.0 || >=24.11.0`; use a supported release satisfying that range and your application's framework requirements. Developing this repository, including its documentation, requires Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`. Repository CI checks the Node 22 and 24 lines.
 
-The adapter accepts stable Panda releases from **2.1.2** onward (`>=2.1.2`, with no upper version bound); new installations use **2.5.0**. Keep Panda and both presets at the same supported version. The adapter rejects missing Panda, older or prerelease versions, and incompatible generated structures. Real offline consumer tests cover **2.1.2** and **2.5.0**; later versions still pass through the AST structure checks.
+The adapter accepts stable Panda releases from **2.1.2** onward (`>=2.1.2`, with no upper version bound); new installations use **2.7.0**. Keep Panda and both presets at the same supported version. The adapter rejects missing Panda, older or prerelease versions, and incompatible generated structures. Real offline consumer tests cover **2.1.2** and **2.7.0**; later versions still pass through the AST structure checks.
 
 ~~~sh
-pnpm add -D @pandacss/dev@2.5.0 @pandacss/preset-base@2.5.0 @pandacss/preset-panda@2.5.0 weapp-pandacss@^2 postcss
+pnpm add -D @pandacss/dev@2.7.0 @pandacss/preset-base@2.7.0 @pandacss/preset-panda@2.7.0 weapp-pandacss@^2 postcss
 ~~~
 
 Panda 2 requires explicit preset installation and registration. Add the separate runtime only when application code needs to encode authored class names:

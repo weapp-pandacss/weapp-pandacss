@@ -3,7 +3,7 @@
   "path": "turbo.json",
   "source": {
     "package": "@icebreakers/monorepo-templates",
-    "version": "3.2.4",
+    "version": "3.2.13",
     "assetPath": "turbo.json",
     "hash": "9f94935c524d37ecd0c559bc104412f2b0334f61777e1a8061cc36d6c249e072"
   },

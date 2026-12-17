@@ -49,3 +49,12 @@ routes are verified by the production build. After this review,
 On 2026-11-12, Astro was upgraded to `7.4.11` within Nimbus `0.19.4`'s
 declared `>=7.2.6 <8` peer range. Nimbus itself remains at the reviewed
 `0.19.4` baseline; no Nimbus source migration is needed for this Astro patch.
+
+On 2026-12-17, the project reviewed Nimbus `0.20.2` and Astro `7.5.2`.
+The Markdown and source routes already use static `index.md.ts` and
+`index.mdx.ts` segments, and llms routes use the supported factory shapes.
+No route wraps a factory GET or rewrites its body. The project-owned head
+already accepts an optional Markdown URL. Node 24.22.1 satisfies the updated
+runtime requirements. Optional starter UI recipes remain outside this site's
+custom bilingual layout. `nimbus-docs migrate --yes --json` records this review.
+Production discovery and language behavior remain covered by documentation E2E.

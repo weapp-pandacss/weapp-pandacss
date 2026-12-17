@@ -5,6 +5,15 @@ import { importColors, preprocessorCases, remLengths, scenarioState } from '../s
 const test = base.extend<{ runtimeErrors: void }>({
   runtimeErrors: [async ({ page }, use) => {
     const errors: string[] = []
+    const externalRequests: string[] = []
+    await page.route(/^https?:\/\//, (route) => {
+      const url = new URL(route.request().url())
+      if (url.hostname === '127.0.0.1') {
+        return route.continue()
+      }
+      externalRequests.push(url.href)
+      return route.abort('blockedbyclient')
+    })
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', (message) => {
       if (message.type() === 'error') {
@@ -12,6 +21,7 @@ const test = base.extend<{ runtimeErrors: void }>({
       }
     })
     await use()
+    expect(externalRequests, 'Production examples must load without external assets').toEqual([])
     expect(errors, 'Production H5 runtime and asset loading must be error free').toEqual([])
   }, { auto: true }],
 })
@@ -21,6 +31,14 @@ const apps = [
   { name: 'taro-vue', url: 'http://127.0.0.1:4182', taro: true },
   { name: 'uni-app', url: 'http://127.0.0.1:4183', taro: false },
 ]
+
+test('uni-app: startup does not preload unused remote navigation assets', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4183')
+  await expect(page.locator('#scenario-status')).toHaveText('neutral')
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body, '::after').animationName)).toBe('none')
+  // Uni schedules its hidden navigation shadow preload three seconds after startup.
+  await page.waitForTimeout(3500)
+})
 
 test('taro-vue: NutUI opens, dismisses and reopens through real clicks', async ({ page }) => {
   await page.goto('http://127.0.0.1:4182')
@@ -190,4 +208,26 @@ test('uni-app: Tailwind recipe props follow the parent state', async ({ page }) 
   await assertProps(page, app, false, true)
   await expect(component).toHaveText('neutral')
   await expect(component).toHaveAttribute('class', originalClass!)
+})
+
+// The HTML arrives after startup and never passes through Sass or PostCSS.
+test('taro-react: readable tokens resolve in SCSS themes and runtime RichText', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4181')
+  const expected = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'oklch(63.7% 0.237 25.331)'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(page.locator('#scenario-readable-theme')).toHaveCSS('color', expected)
+  await expect(page.locator('#scenario-readable-rich')).toBeEmpty()
+  await page.locator('#scenario-readable-load').click()
+  await expect(page.locator('#scenario-readable-rich span')).toHaveText('Runtime token')
+  await expect(page.locator('#scenario-readable-rich span')).toHaveCSS('color', expected)
+  expect(await page.locator('#scenario-readable-rich span').getAttribute('style')).toContain('var(--colors-red-500)')
+  await page.reload()
+  await expect(page.locator('#scenario-readable-theme')).toHaveCSS('color', expected)
+  await expect(page.locator('#scenario-readable-rich')).toBeEmpty()
 })

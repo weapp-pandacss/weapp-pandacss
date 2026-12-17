@@ -4,20 +4,20 @@ packages:
   - '!examples/taro-app-linaria'
   - apps/*
 catalog:
-  postcss: ^8.5.32
+  postcss: ^8.5.35
   typescript: ~6.0.3
-  vitest: ~5.1.0
+  vitest: ~5.1.2
 minimumReleaseAge: 0
 pmOnFail: error
 packageExtensions:
   # Uni-app's independentMain plugin requires this CJS dependency but omits it
   # from its manifest. Bind it locally so Nimbus's ESM v3 cannot satisfy it.
-  '@dcloudio/uni-mp-vite@3.0.0-5030420261029002':
+  '@dcloudio/uni-mp-vite@3.0.0-5030920261208003':
     dependencies:
       estree-walker: 2.0.2
   # Bind NutUI declarations to the consuming app's React types. Without this
   # missing peer, pnpm resolves the web app's hoisted React 19 declarations.
-  '@nutui/nutui-react-taro@3.0.20':
+  '@nutui/nutui-react-taro@4.0.0':
     peerDependencies:
       '@types/react': ^16.8.0 || ^17.0.0 || ^18.0.0
     peerDependenciesMeta:
@@ -60,7 +60,6 @@ overrides:
   # Stylelint's retained PostCSS patch must satisfy postcss-sorting's peer.
   postcss@8.5.29: ^8.5.30
   qs@6.11.0: ^6.16.0
-  qs@6.13.0: ^6.16.0
   path-to-regexp@0.1.10: 0.1.13
   source-map-js@1.2.1: ^1.2.2
   # The official IDE automator's Jimp pins mkdirp 0.5.1, which pulls an
@@ -70,12 +69,12 @@ overrides:
   miniprogram-automator@0.13.0>debug: 4.4.3
   # Uni/Taro archive readers retain CJS APIs in this security release.
   adm-zip@0.5.16: 0.6.1
-  adm-zip@0.5.18: 0.6.1
   glob@10.2.6: 10.5.0
-  # devframe's exact agentic peer must move together with its patch release.
-  devframe@1.3.2: 1.3.3
+  # Preserve the CJS API while including Windows command-injection fixes.
+  cross-spawn@7.0.6: ^7.1.1
   ws@8.18.0: ^8.21.0
-  postcss-selector-parser: 7.2.0
+  postcss-selector-parser: 7.2.1
 patchedDependencies:
-  '@tarojs/plugin-html@4.3.2': patches/@tarojs__plugin-html@4.3.2.patch
-  '@tarojs/webpack5-prebundle@4.3.2': patches/@tarojs__webpack5-prebundle@4.3.2.patch
+  '@tarojs/plugin-framework-react@4.3.3': patches/@tarojs__plugin-framework-react@4.3.3.patch
+  '@tarojs/plugin-html@4.3.3': patches/@tarojs__plugin-html@4.3.3.patch
+  '@tarojs/webpack5-prebundle@4.3.3': patches/@tarojs__webpack5-prebundle@4.3.3.patch

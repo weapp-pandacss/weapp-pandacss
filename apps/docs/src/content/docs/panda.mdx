@@ -7,7 +7,7 @@ sidebar:
 
 ## Configuration
 
-The adapter accepts stable `@pandacss/dev` releases from **2.1.2** onward (`>=2.1.2`, with no upper version bound), with matching presets; new installations use **2.5.0**. Real consumer tests cover **2.1.2** and **2.5.0**; AST checks still reject incompatible generated structures in later releases. It requires Node.js **22.18 or newer in the 22.x line, or 24.11 and newer**. Node.js 23 and earlier 24.x releases are outside the package's engine range.
+The adapter accepts stable `@pandacss/dev` releases from **2.1.2** onward (`>=2.1.2`, with no upper version bound), with matching presets; new installations use **2.7.0**. Real consumer tests cover **2.1.2** and **2.7.0**; AST checks still reject incompatible generated structures in later releases. It requires Node.js **22.18 or newer in the 22.x line, or 24.11 and newer**. Node.js 23 and earlier 24.x releases are outside the package's engine range.
 
 ~~~ts
 // panda.config.ts
@@ -40,7 +40,7 @@ This also applies to Panda's PostCSS-driven regeneration. There are no subproces
 
 ## Naming configuration
 
-The plugin always enables Panda's native `hash.cssVar`. Your `hash.className` setting remains independent:
+The plugin defaults Panda's native `hash.cssVar` to `true` and respects an explicit object `cssVar: false`. Your `hash.className` setting remains independent.
 
 ~~~ts
 hash: { className: true }
@@ -57,3 +57,5 @@ Use `outExtension: 'mjs'` with `forceImportExtension: true` for explicit ESM imp
 Parallel Web and mini-program builds must use separate `outdir` values and bundler aliases. Taro uses `styled-system/weapp` and `styled-system/h5`; Uni-app uses `styled-system/mp-weixin` and `styled-system/h5`, with `importMap: 'styled-system'` for extraction.
 
 Panda optimizations that inline raw class strings and bypass the generated runtime are outside the supported scope.
+
+Disable variable hashing for stable references in SCSS themes or runtime HTML, such as `var(--colors-red-500)`. Every generated variable must still match `--[A-Za-z0-9_-]+`. Fractional spacing and size tokens in the default preset contain escaped dots and must be removed or renamed. Unicode and other unsupported variable names still fail in mini-program mode. Boolean `hash: false` keeps variable hashing enabled. Only object `hash.cssVar: false` disables it.

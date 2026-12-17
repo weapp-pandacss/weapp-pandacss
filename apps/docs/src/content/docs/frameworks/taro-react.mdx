@@ -5,14 +5,14 @@ sidebar:
   order: 2
 ---
 
-The reference [Taro React example](https://github.com/weapp-pandacss/weapp-pandacss/tree/main/examples/taro-app) uses **Taro 4.3.2**, **React 18** and **Webpack 5**. This is the documented baseline; Taro's Vite compiler and React Native need separate validation.
+The reference [Taro React example](https://github.com/weapp-pandacss/weapp-pandacss/tree/main/examples/taro-app) uses **Taro 4.3.3**, **React 18** and **Webpack 5**. This is the documented baseline; Taro's Vite compiler and React Native need separate validation.
 
 ## Install in an existing Taro project
 
 Keep the Taro package family on matching versions. The adapter engine is `^22.18.0 || >=24.11.0`; use a recommended Node 22.18+ or 24.11+ LTS release and run in the application directory:
 
 ~~~sh
-pnpm add -D @pandacss/dev@2.5.0 @pandacss/preset-base@2.5.0 @pandacss/preset-panda@2.5.0 weapp-pandacss@^2 postcss
+pnpm add -D @pandacss/dev@2.7.0 @pandacss/preset-base@2.7.0 @pandacss/preset-panda@2.7.0 weapp-pandacss@^2 postcss
 ~~~
 
 Hand-written special class names additionally need `pnpm add @weapp-pandacss/runtime`. Keep Panda and PostCSS in build dependencies and the standalone encoder in application dependencies.
